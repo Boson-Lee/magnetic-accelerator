@@ -317,7 +317,7 @@ def fig6():
     cb.set_label("預測終點速度 / cm s$^{-1}$")
     h = [mpl.lines.Line2D([], [], marker="o", ls="none", mfc="none", mec="#272727", ms=5, label="已實驗的組合"),
          mpl.lines.Line2D([], [], marker="*", ls="none", color=PAL["theory"], ms=9, label="可行範圍內預測最佳"),
-         mpl.lines.Line2D([], [], marker="x", ls="none", color="#767676", mfc="#D9D9D9", ms=5, mew=0.8, label="物理上不可行（灰底）")]
+         mpl.lines.Line2D([], [], marker="x", ls="none", color="#767676", mfc="#D9D9D9", ms=5, mew=0.8, label="幾何上不可行（灰底）")]
     fig.legend(handles=h, loc="outside upper center", ncol=3)
     axs[0].legend().remove() if axs[0].get_legend() else None
     for ax, letter in zip(axs, "ab"):
