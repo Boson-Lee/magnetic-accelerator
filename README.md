@@ -50,4 +50,4 @@ python figures.py        # 繪圖
 
 ## 授權
 
-程式碼以 MIT License 釋出（見 [LICENSE](LICENSE)）。`模擬程式/audit_panel_alignment.py` 取自 [Yuan1z0825/nature-skills](https://github.com/Yuan1z0825/nature-skills)，依 Apache License 2.0 使用（見 [LICENSE-APACHE-2.0-nature-skills](LICENSE-APACHE-2.0-nature-skills)）。
+程式碼以 MIT License 釋出（見 [LICENSE](LICENSE)）。`模擬程式/audit_panel_alignment.py` 取自 [Yuan1z0825/nature-skills](https://github.com/Yuan1z0825/nature-skills)，依 Apache License 2.0 使用（見 [third_party/LICENSE-APACHE-2.0-nature-skills](third_party/LICENSE-APACHE-2.0-nature-skills)）。

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Source: Yuan1z0825/nature-skills (commit efcd39d975ef7db817c9513e91ea83f6556739eb),
 # skills/nature-figure/scripts/audit_panel_alignment.py, used unmodified under the
-# Apache License 2.0 (see LICENSE-APACHE-2.0-nature-skills in the repository root).
+# Apache License 2.0 (see third_party/LICENSE-APACHE-2.0-nature-skills).
 """Audit multi-panel figure alignment from rendered layout geometry.
 
 The core auditor consumes a small backend-neutral JSON manifest. Matplotlib
