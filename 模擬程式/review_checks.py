@@ -128,6 +128,8 @@ def main():
     mg = BASE.mass * G
     res["downforce_share"] = {"start8": float(ED[0, 2] / (mg * ED[0, 1])), "all16": float(ED[i16, 2] / (mg * ED[i16, 1])),
                               "path_start8_mm": float(ED[0, 1] * 1000), "path_all16_mm": float(ED[i16, 1] * 1000)}
+    share = ED[:, 2] / (mg * ED[:, 1])                          # 各配置沿路徑平均的下壓力／重量（報告 3.4 節）
+    res["downforce_share"].update({"min": float(share.min()), "max": float(share.max())})
 
     mu = res["axis_z"]["mu"]
 
