@@ -286,7 +286,6 @@ def fig6():
     Z = np.array(A["v"]); ang = np.array(A["angles"]); wid = np.array(A["widths"])
     m0 = axs[0].pcolormesh(np.r_[wid - .25, wid[-1] + .25], np.r_[ang - 2.5, ang[-1] + 2.5], Z,
                            cmap="Blues", vmin=20, vmax=44, shading="flat", rasterized=True)
-    # 可行性：兩排末端不得重疊（末端半寬 ≥ 7.5 mm），磁鐵排須在 350 mm 鋼板內
     # 可行性（run_all.py 計算）：兩排末端不重疊
     bad0 = ~np.array(A["feasible"])
     hatch_cells(axs[0], wid, ang, 0.25, 2.5, bad0)
@@ -298,11 +297,11 @@ def fig6():
     axs[0].set_xlabel("軌道寬度 W（內側邊緣）/ cm"); axs[0].set_ylabel("軌道夾角 θ / °")
     axs[0].set_yticks(ang)
     Z2 = np.array(B["v"]); sp = np.array(B["spacings"]); Ns = np.array(B["N"])
-    m1 = axs[1].pcolormesh(np.r_[Ns - 2, Ns[-1] + 2], np.r_[sp - 2.5, sp[-1] + 2.5], Z2,
+    m1 = axs[1].pcolormesh(np.r_[Ns - 1, Ns[-1] + 1], np.r_[sp - 2.5, sp[-1] + 2.5], Z2,
                            cmap="Blues", vmin=20, vmax=44, shading="flat", rasterized=True)
     bad1 = ~np.array(B["feasible"])
-    hatch_cells(axs[1], Ns, sp, 2, 2.5, bad1)
-    tested_b = [(8, s_) for s_ in (15, 20, 25, 30, 35)] + [(12, 15), (16, 15)]
+    hatch_cells(axs[1], Ns, sp, 1, 2.5, bad1)
+    tested_b = [(8, s_) for s_ in (15, 20, 25, 30, 35)] + [(n, 15) for n in (10, 12, 14, 16)]
     axs[1].plot(*zip(*tested_b), "o", mfc="none", mec="#272727", ms=7, mew=0.9, zorder=5)
     # 每一列在可行範圍內的最佳磁鐵數
     Z2m = np.where(bad1, -np.inf, Z2)

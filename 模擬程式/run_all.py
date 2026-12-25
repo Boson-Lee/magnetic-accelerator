@@ -162,7 +162,7 @@ def main():
     Z = [[v_from(mu_sim, *energy_terms(q), BASE) for q in row] for row in Qa]
     Fa = [[feasible(q) for q in row] for row in Qa]
     sps = [5, 10, 15, 20, 25, 30, 35]
-    Ns = [8, 12, 16, 20, 24]
+    Ns = list(range(4, 25, 2))                               # 每次增減一對磁鐵
     Qb = [[layout(BASE, gap_mm=s, n_total=n) for n in Ns] for s in sps]
     Z2 = [[v_from(mu_sim, *energy_terms(q), BASE) for q in row] for row in Qb]
     Fb = [[feasible(q) for q in row] for row in Qb]

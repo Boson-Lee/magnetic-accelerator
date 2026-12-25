@@ -117,7 +117,7 @@ def main():
     res["width_r_by_power"] = {str(pw): float(np.corrcoef(W, vw ** pw)[0, 1]) for pw in (1, -2 / 3, -1, -2)}
 
     # 7. 最佳磁鐵數的穩健性
-    sps = [5, 10, 15, 20, 25, 30, 35]; Ns = [8, 12, 16, 20, 24]
+    sps = [5, 10, 15, 20, 25, 30, 35]; Ns = list(range(4, 25, 2))
     Qb = [[layout(BASE, gap_mm=s, n_total=n) for n in Ns] for s in sps]
     Eb = [[energy_terms(q) for q in row] for row in Qb]
     Fb = [[feasible(q) for q in row] for row in Qb]
@@ -130,11 +130,12 @@ def main():
             bk[s] = Ns[int(np.argmax(vals))]
         best[str(k)] = {"mu": m, "best_N": bk}
     res["optimal_N_vs_k"] = best
-    margin = {}                                         # k = 1 時最佳與次佳磁鐵數的速度差（報告 5.7 節）
+    flat = {}                                           # k = 1 時的最佳磁鐵數，以及與它相差 0.3 cm/s 以內的數量（報告 5.7 節）
     for s, row, frow in zip(sps, Eb, Fb):
-        vals = sorted((vmod(np.array([e]), mu_all)[0] for e, ok in zip(row, frow) if ok), reverse=True)
-        margin[s] = float(vals[0] - vals[1])
-    res["optimal_N_margin_cm_s"] = margin
+        vals = {n: float(vmod(np.array([e]), mu_all)[0]) for n, e, ok in zip(Ns, row, frow) if ok}
+        top = max(vals.values())
+        flat[s] = {"best_N": max(vals, key=vals.get), "v_best": top, "N_within_0.3": [n for n, x in vals.items() if top - x <= 0.3]}
+    res["optimal_N_flatness"] = flat
 
     # 8. 兩個模型在相同 μ_r 下的差異
     UL = np.array([v_line(replace(r[3], mu_r=0.0), r[4]) ** 2 * BASE.m_eff / 2 for r in rows])
