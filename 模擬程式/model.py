@@ -107,8 +107,8 @@ def layout(p, angle=None, gap_mm=None, W_cm=None, n_total=None):
 
 
 def feasible(q):
-    """兩排末端不重疊。實驗四 7.5 cm（外緣 105 mm）與實驗三 35 mm（排長 365 mm）都已略超出
-    350×100 mm 鋼板，可見磁鐵可略微超出板緣，故鋼板尺寸不列為硬限制。"""
+    """兩排末端不重疊。實驗四 7.5 cm 時兩排外緣相距 105 mm，略寬於 100 mm 的鋼板，
+    可見磁鐵可略微超出板緣，故鋼板尺寸不列為硬限制。"""
     req = getattr(q, "n_requested", q.n_pairs)
     return q.n_pairs == req
 

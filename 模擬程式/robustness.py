@@ -9,6 +9,10 @@
   6. 寬度律：直接擬合冪次
   7. 圖6b 的最佳磁鐵數在 k = 0.81、1、1.21、1.35 下的變化
   8. 兩個模型在相同 μ_r 下的差異
+  9. 幾何與極性敏感度
+ 10. 只計 19 個獨立條件時的最佳 k 與粗略 F 檢驗範圍（報告 4.5、5.2 節）
+ 11. 實驗二三種配置的能量收支，以及只用放起點 8 與 16 顆反解 (k, μ_r)（報告 4.4 節）
+ 12. 子偶極加密、不重新擬合（報告表5）
 """
 import json, os, csv
 import numpy as np
@@ -126,6 +130,11 @@ def main():
             bk[s] = Ns[int(np.argmax(vals))]
         best[str(k)] = {"mu": m, "best_N": bk}
     res["optimal_N_vs_k"] = best
+    margin = {}                                         # k = 1 時最佳與次佳磁鐵數的速度差（報告 5.7 節）
+    for s, row, frow in zip(sps, Eb, Fb):
+        vals = sorted((vmod(np.array([e]), mu_all)[0] for e, ok in zip(row, frow) if ok), reverse=True)
+        margin[s] = float(vals[0] - vals[1])
+    res["optimal_N_margin_cm_s"] = margin
 
     # 8. 兩個模型在相同 μ_r 下的差異
     UL = np.array([v_line(replace(r[3], mu_r=0.0), r[4]) ** 2 * BASE.m_eff / 2 for r in rows])
@@ -145,6 +154,35 @@ def main():
         sens[name] = {"mu": m, "rmse": float(np.sqrt(np.mean((vm - v) ** 2))),
                       "delta": {g: float(vm[gid == g][-1] - vm[gid == g][0]) for g in GROUPS}}
     res["geometry_polarity_sensitivity"] = sens
+
+    # 10. 只計 19 個獨立條件：每個 k 重新擬合 μ_r，F(1, n−2) 的粗略 95% 範圍
+    kf = np.arange(0.60, 1.80, 0.002)
+    ms = np.array([fitmu(E[once], v[once], k) for k in kf])
+    sse = np.array([np.sum((vmod(E[once], m, k) - v[once]) ** 2) for m, k in zip(ms, kf)])
+    j, dof = int(sse.argmin()), len(once) - 2
+    inside = kf[sse <= sse[j] * (1 + stats.f.ppf(0.95, 1, dof) / dof)]
+    res["k_profile_19_conditions"] = {"k_best": float(kf[j]), "mu": float(ms[j]), "rmse": float(np.sqrt(sse[j] / len(once))),
+                                      "k_range_F95": [float(inside[0]), float(inside[-1])]}
+
+    # 11. 能量收支（位能最高點至各自光電閘）與兩點反解
+    MG = BASE.mass * G
+    KE = 0.5 * BASE.m_eff * (v / 100) ** 2
+    at = {name: next(i for i, r in enumerate(rows) if (r[0], r[1]) == key)
+          for name, key in (("start8", ("exp2s", 8)), ("all16", ("exp2s", 16)), ("end8", ("exp2e", 8)))}
+    res["energy_budget"] = {n: {"dU_mJ": float(E[i, 0] * 1e3), "path_cm": float(E[i, 1] * 100),
+                                "friction_mJ": float(mu_all * MG * E[i, 1] * 1e3),
+                                "net_mJ": float((E[i, 0] - mu_all * MG * E[i, 1]) * 1e3), "KE_exp_mJ": float(KE[i] * 1e3)}
+                            for n, i in at.items()}
+    two = [at["start8"], at["all16"]]
+    k2, m2 = np.linalg.solve(np.c_[E[two, 0], -MG * E[two, 1]], KE[two])
+    d3 = vmod(E, m2, k2)[gid == "exp3"]
+    res["two_point_solution"] = {"k": float(k2), "mu": float(m2), "delta_exp3": float(d3[-1] - d3[0])}
+
+    # 12. 子偶極加密（μ_r 固定為主模型值）
+    vr = vmod(np.array([energy_terms(replace(r[3], n_sub=3, wheel_grid=(5, 24, 3))) for r in rows]), mu_all)
+    res["refined_dipoles"] = {"rmse": float(np.sqrt(np.mean((vr - v) ** 2))),
+                              "delta_exp2s": float(vr[gid == "exp2s"][-1] - vr[gid == "exp2s"][0]),
+                              "max_abs_change": float(np.max(np.abs(vr - vm_main)))}
 
     with open(os.path.join(OUT, "穩健性分析.json"), "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, indent=1)
